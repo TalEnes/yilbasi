@@ -8,7 +8,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>*{margin:0}body{background:#050505;overflow:hidden}canvas{touch-action:none;cursor:grab;user-select:none;display:block;width:100%;height:100dvh}</style>
-<canvas tabindex="0" aria-label="Yılbaşı sürprizi"></canvas>
+<canvas tabindex="0" aria-label="Yılbaşı sürprizi. Ağacın altındaki paketlere dokun veya sırayla açmak için Enter tuşuna bas."></canvas>
 <style>
 dialog{position:fixed;inset:auto;left:var(--left);top:var(--top);margin:0;pointer-events:none;transform-origin:bottom right;transform:scale(var(--size));transition:transform .24s ease;padding:0;border:0;background:transparent;color:#111;width:min(76vw,286px,112dvh);height:min(39vw,146px,56dvh);overflow:visible;cursor:pointer}
 dialog.enter{animation:arrive .57s cubic-bezier(.2,.8,.25,1) both}
@@ -17,7 +17,7 @@ article,.back,.front,.flap{position:absolute;inset:0}
 article:before{content:"";position:absolute;inset:7px;border:1.5px solid #e3c895;pointer-events:none}
 .initial{position:absolute;bottom:10%;right:7%;font:italic 600 clamp(16px,5vw,20px)/1 Georgia,serif;color:#8e1c30;transform:rotate(-7deg)}
 article svg{position:absolute;left:10px;bottom:9px;width:15%;height:auto}
-article{background:white;display:grid;place-content:center;text-align:center;font:400 clamp(14px,4.25vw,17px)/1.55 Arial,Helvetica,sans-serif;animation:pull 1.92s ease-in-out both}
+#wish{font-size:clamp(12px,min(4vw,5.6dvh),16px);line-height:1.45}article{background:white;display:grid;place-content:center;text-align:center;font:400 clamp(14px,4.25vw,17px)/1.55 Arial,Helvetica,sans-serif;animation:pull 1.92s ease-in-out both}
 .back{background:linear-gradient(#ceaa86,#ffecd3);border-radius:3px;box-shadow:0 8px 25px #270f1944}
 .front{background:linear-gradient(150deg,#fff4df,#f3dabc);clip-path:polygon(0 0,50% 59%,100% 0,100% 100%,0 100%)}
 .front:after{content:"";position:absolute;inset:0;background:#fff1dd;clip-path:polygon(0 100%,50% 46%,100% 100%)}
@@ -410,7 +410,8 @@ function overNote(e){
  return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom
 }
 function openLetter(){
- document.getElementById('wish').innerHTML='Yeni yılda benim<br>olman dileğiyle. ❤️😘'
+ readCard=true
+ document.getElementById('wish').innerHTML='Yeni yılda tekrardan<br>benimle olman dileğiyle. ❤️😘'
  note.querySelector('.initial').textContent='E.'
  if(note.open){note.close();return}
  cardScale=.55;layoutNote()
@@ -603,15 +604,181 @@ function present(x,y,w,h,k,open,side){
  })
  })
 }
+const packages=[[-223,630,102,99,2],[-119,667,102,81,0],[116,667,102,89,1],[223,630,96,105,2],[0,682,135,106,0]]
+const found=[-1,-1,-1,-1],names=['Kar küresi','Kalpli ayıcık','İnci','Kayan yıldız']
+let seconds=0,finalTime=-1,unlock=Infinity,readCard=false,lastPick=-1
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+const age=j=>found[j]<0?-1:seconds-found[j]
+function available(j){
+ if(ready||finalTime>=0)return false
+ return j===4?seconds>=unlock+.36:found[j]<0&&seconds>=6.1+j*.17
+}
+function pick(j){
+ if(!available(j))return
+ if(j===4){
+ finalTime=seconds;canvas.style.cursor='default'
+ canvas.setAttribute('aria-label','Son hediye açılıyor')
+ return
+ }
+ found[j]=reduced()?seconds:Math.max(seconds,Math.max(...found)+2.61);lastPick=j
+ if(found.every(x=>x>=0))unlock=Math.max(...found)+(reduced()?.3:2.65)
+ let n=found.filter(x=>x<0).length
+ canvas.setAttribute('aria-label',names[j]+' açıldı. '+(n?n+' paket kaldı.':'Son paketi açmak için Enter tuşuna bas.'))
+}
+function hitGift(e){
+ let s=Math.min(innerWidth/638,innerHeight/778)
+ let x=(e.clientX-innerWidth/2)/s,y=(e.clientY-innerHeight/2)/s+352
+ let near=-1,best=Infinity
+ packages.forEach(([cx,cy,w,h],j)=>{
+  if(!available(j))return
+  let dx=Math.abs(x-cx),dy=Math.abs(y-(cy-.64*h))
+  if(dx<Math.max(24/s,w*.6)&&dy<Math.max(24/s,h*.84)&&dx*dx+dy*dy<best){
+   best=dx*dx+dy*dy;near=j
+  }
+ })
+ return near
+}
+canvas.addEventListener('click',e=>{let j=hitGift(e);if(j>=0)pick(j)})
+canvas.addEventListener('pointermove',e=>{
+ if(!ready)canvas.style.cursor=hitGift(e)>=0?'pointer':'default'
+})
+canvas.addEventListener('keydown',e=>{
+ if(!ready&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault()
+  let j=packages.findIndex((_,i)=>available(i))
+  if(j>=0&&!e.repeat)pick(j)
+ }
+})
+function oval(x,y,w,h,col){
+ c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fillStyle=col;c.fill()
+}
+function snowGlobe(t){
+ let g=rad('558299 123650 081f3b',-25,-27,120)
+ dot(0,-6,79,g)
+ c.save();c.beginPath();c.arc(0,-6,78,0,tau);c.clip()
+ glow(15,2,58,'ffc87988 ffda7e00')
+ dot(28,-54,12,'#fff7d4')
+ path('M-86 26Q-35 3 2 15T86 12V80H-86Z',lin('fffcee 91bdde',0,18,0,61))
+ for(let [x,y,r] of [[-47,20,.83],[-24,16,1.06],[54,22,.8],[38,28,.47]]){
+ at(x,y,0,r,r,()=>{
+ for(let i=2;i>=0;i--)at(0,-29+i*15,0,.55+.23*i,1,()=>{
+ path('M0 -36L-19 0Q0 8 19 0Z','#0e4744')
+ path('M0 -36L-13 -11L-5 -14L0 -9L7 -15L14 -10Z','#edfaff')
+ })
+ })
+ }
+ path('M-8 22V-12L14 -28L36 -10V22Z','#a24a2a')
+ path('M-16 -7L13 -34L44 -9L39 -3L14 -22L-11 -1Z','#fff9ed')
+ path('M0 4h9v18H0ZM18 -4h13V9H18Z','#ffdb79')
+ for(let i=0;i<54;i++)dot(sin(i*34)*75,((i*67+t*19)%162)-86,1+i%3*.35,'#ffffffde')
+ c.restore()
+ c.strokeStyle='#defaff';c.lineWidth=3;c.stroke()
+ path('M-63 -26Q-58 -58 -20 -70Q-52 -53 -63 -26','#fff9')
+ path('M-59 51H59L74 76H-74Z',lin('561422 ba2632 760b20',-62,51,67,70),'#ffd485',3)
+ oval(0,77,75,7,'#e6af55');sparkle(0,63,11)
+}
+function bear(t){
+ for(let side of [-1,1]){
+ let x=side*43
+ dot(x,-58,24,rad('ffe5b7 be7546 683828',x-7,-67,36))
+ dot(x,-58,14,'#8f5033')
+ }
+ oval(0,32,56,51,rad('ffe3ac ad6030',-12,7,72))
+ dot(0,-27,56,rad('ffe3b6 d99554 a45c34',-15,-60,96))
+ for(let s of [-1,1]){
+ dot(s*22,-32,6,'#321b17');dot(s*22-2,-34,2,'white')
+ oval(s*34,-18,9,5,'#f89171')
+ oval(s*43,63,24,22,rad('ffe0aa b06033',s*43-6,56,32))
+ oval(s*43,65,14,12,'#ffd7a4')
+ }
+ oval(0,-10,21,16,'#fff0d4')
+ oval(0,-16,8,5,'#432018');path('M0 -13V-7Q-6 -2 -10 -8M0 -7Q6 -2 10 -8',null,'#432018',2)
+ let beat=1+.055*sin(t*6)
+ at(0,43,0,beat,beat,()=>path('M0 31 C-97 -28 -24 -49 0 -22 C28 -53 91 -20 0 31',rad('ff8a80 e71d37 9b0321',-22,-22,64)))
+ for(let s of [-1,1])oval(43*s,29,16,20,rad('ffe4bc c6773f',43*s-5,20,29))
+}
+function shell(t){
+ for(let i=-4;i<=4;i++)at(0,36,i*.29,1,1,()=>{
+ let h=110-i*i*.95
+ path('M0 0 Q-18 -49 -19 -86 C-23 -'+h+' 23 -'+h+' 19 -86 Q15 -36 0 0',lin('ac4564 f9c1bf fff3df d77e96',-21,-65,22,-65),'#ffe5b4',1.3)
+ })
+ oval(0,34,85,23,'#a44c64')
+ let y=2+5*sin(t*2)
+ c.drawImage(pearlSprite,-54,y-54,108,108)
+ path('M-87 30Q0 67 87 30 Q51 87 0 75Q-59 84 -87 30',lin('fff9e7 f9adaf b85972',0,34,0,80),'#ffeeca',2)
+ sparkle(-16,y-16,10+5*sin(4*t));sparkle(42,-48,9)
+}
+function shootingStar(t){
+ at(0,0,0,.83,.83,()=>{
+ for(let i=0;i<4;i++){
+ let y=10*i
+ path('M29 '+(y-48)+' Q-76 '+(y-57)+' -111 '+(y+42)+' Q-51 '+(y-41)+' 28 '+(y-34),['#ffffdb','#ffc64a','#ff8841','#de3741'][i])
+ }
+ at(29,-24,.15*sin(t*2),1.45,1.45,()=>{c.translate(0,-47);star(8)})
+ for(let j=0;j<14;j++)sparkle(102*sin(j*6.88),62*sin(42*j),6+5*sin(t*3+j))
+ })
+}
+const icons=[snowGlobe,bear,shell,shootingStar]
+function giftIcon(j){
+ let d=age(j)
+ if(d<.18)return
+ let [x,y,w,h]=packages[j],inward=smooth(.2,.93,d),outward=smooth(1.86,2.65,d),p=reduced()?0:inward-outward
+ let size=reduced()?.42:.44*inward+.65*p
+ if(size<.01)return
+ let cx=x*(1-p),cy=(y-h-36*inward)*(1-p)+305*p
+ c.save()
+ c.globalAlpha*=1-smooth(0,1.2,seconds-(finalTime<0?Infinity:finalTime))
+ if(p>.01){c.save();c.globalAlpha*=p*.69;c.fillStyle='#070707';c.fillRect(-1800,-1400,3600,3500);c.restore()}
+ at(cx,cy,.04*sin(seconds*2+j),size,size,()=>{
+ glow(0,0,169,'ffbe6266 ffbd5000')
+ icons[j](seconds)
+ })
+ if(d<1.8&&!reduced())for(let i=0;i<30;i++){
+ let a=i*2.4,r=(65+i%6*16)*smooth(.28,1.64,d)
+ sparkle(cx+r*sin(a),cy+r*cos(a),6*sin(pi*smooth(.28,1.72,d)))
+ }
+ c.restore()
+}
+function tapSign(x,y,t,active){
+ let f=t%1.35
+ at(x,y,0,1,1,()=>{
+ c.shadowColor='#12070b';c.shadowBlur=4
+ c.save();c.globalAlpha*=(1-f)*.96
+ c.strokeStyle='#fff8db';c.lineWidth=2.8;c.beginPath();c.arc(0,0,9+22*f,0,tau);c.stroke();c.restore()
+ dot(0,0,6,'#fffbea')
+ if(active)at(2,3+5*cos(t*4.65),-.28,1,1,()=>{
+ path('M-4 17V0a5 5 0 0 1 10 0V8q6 -5 10 1q7 -3 10 2q8 0 8 7v10q0 16 -17 16Q6 44 -1 35L-13 20Q-13 12 -4 17Z','#fff9ec','#845432',2)
+ })
+ })
+}
+function prompts(t){
+ if(t<6.9||finalTime>=0)return
+ let candidates=packages.map((_,i)=>i).filter(available)
+ if(!candidates.length||found.some((v,i)=>v>=0&&age(i)>=0&&age(i)<2.28)&&!reduced())return
+ let k=lastPick<0?t-6.9:Math.max(0,age(lastPick))
+ let current=candidates[Math.floor(k/2)%candidates.length]
+ for(let i of candidates){
+ let [x,y,w,h]=packages[i]
+ tapSign(x-3,y-h*.49,t,i===current)
+ }
+ c.save();c.fillStyle='#ffe6af';c.font='500 23px "Segoe UI",Arial,sans-serif';c.textAlign='center'
+ c.shadowColor='#000';c.shadowBlur=5
+ c.fillText(candidates[0]===4?'Son pakete dokun':candidates.length===1?'Bir küçük paket kaldı':'Paketlere dokun',0,723)
+ c.restore()
+}
 function gifts(t,side){
  let open=smooth(8.25,9.5,t)
- let list=[[-135,624,98,115,2],[-205,652,89,65,0],[-52,660,105,82,1],[194,620,88,93,1],[103,678,148,97,0]]
- for(let [j,[x,y,w,h,k]] of list.entries()){
- let v=smooth(5.45+j*.17,6.14+j*.17,t)
+ for(let [j,[x,y,w,h,k]] of packages.entries()){
+ let v=j===4?(isFinite(unlock)?smooth(unlock,unlock+.62,seconds):0):smooth(5.45+j*.17,6.14+j*.17,t)
  if(!v)continue
+ let d=age(j)
  at(x,y,0,v,v,()=>{
+ if(d<0&&found[j]>=0)c.globalAlpha*=.58
  if(j!==4){
- if(side===0)for(let p=0;p<3;p++)present(0,0,w,h,k,0,p)
+ if(side!==0)return
+ present(0,0,w,h,k,0,0)
+ present(0,0,w,h,k,0,1)
+ if(d<.57){c.save();c.globalAlpha*=1-smooth(.12,.57,d);present(0,0,w,h,k,smooth(0,.58,d),2);c.restore()}
  }else present(0,0,w,h,k,open,side)
  })
  }
@@ -664,11 +831,11 @@ function pine(t){
  if(f)gem(x,y,r*f,k)
  }
  for(let [x,y,start] of bulbs){
- let v=smooth(start,start+.35,t)*(.86+.14*sin(x+t*3))
+ let v=smooth(start,start+.35,t)*(.86+.14*sin(x+seconds*3))
  if(!v)continue
  glow(x,y,17*v,'ffea9bd0 ffa30748 ff950000')
  dot(x,y,2.6*v,'#fff7b8')
- if(sin(t*2+x)>.91)sparkle(x,y,8*v)
+ if(sin(seconds*2+x)>.91)sparkle(x,y,8*v)
  }
  garlands(t)
  star(t)
@@ -679,7 +846,7 @@ function pine(t){
 function unwrap(t){
  let f=smooth(9.08,13.65,t),lift=smooth(9.08,11.42,t)
  if(t<9.08)return
- let x=102*(1-f),y=678-244*lift-82*f
+ let x=0,y=678-244*lift-82*f
  let k=.105+.895*f
  c.save()
  c.beginPath();c.rect(-400,-100,800,689+170*lift);c.clip()
@@ -695,14 +862,14 @@ function intro(t){
  let s=Math.min(canvas.width/638,canvas.height/778)
  c.setTransform(s,0,0,s,canvas.width/2,canvas.height/2-352*s)
  c.clearRect(-canvas.width/s,-canvas.height/s,canvas.width*2/s,canvas.height*2/s)
- lanterns(t)
+ lanterns(seconds)
  pine(t)
  if(t>8.4){
  for(let [j,[u,v,w]] of dust.entries()){
  if(j>240)break
  let q=(u+t*.55)%1
  c.globalAlpha=smooth(8.45,9.5,t)*(1-smooth(11,13.5,t))*(1-q)
- dot(102+(v-.5)*q*220,585-q*(120+w*260),1.9*w,'#ffdb80')
+ dot((v-.5)*q*220,585-q*(120+w*260),1.9*w,'#ffdb80')
  }
  c.globalAlpha=1
  }
@@ -713,8 +880,8 @@ function intro(t){
  c.restore()
  }
  let p=smooth(.1,6.2,t),q=smooth(6.6,8.9,t),u=smooth(9,13.65,t)
- let x=sin(t*3.85)*(246-245*p)+103*q+sin(pi*q)*144
- let y=546-497*p+494*q
+ let x=sin(t*3.85)*(246-245*p)+sin(pi*q)*243+21*sin(seconds)*q*(1-u)
+ let y=546-497*p+397*q+16*sin(seconds*1.6)*q*(1-u)
  let [tx,ty]=flight(9.5)
  x=x*(1-u)+tx*u+sin(pi*u)*115
  y=y*(1-u)+ty*u
@@ -725,10 +892,17 @@ function intro(t){
  dot(x+sin(t*7+j)*v*42,y+v*66,1+sin(j)*.7,'#ffe593')
  }
  c.globalAlpha=1
- at(x,y,.28*sin(t*1.7)+.25,.34*(.65+.34*cos(t*10)),.36,()=>c.drawImage(wing,-120,-120,240,240))
+ at(x,y,.28*sin(seconds*1.7)+.25,.34*(.65+.34*cos(seconds*10)),.36,()=>c.drawImage(wing,-120,-120,240,240))
+ for(let i=0;i<4;i++)if(age(i)>=2.65)giftIcon(i)
+ for(let i=0;i<4;i++)if(age(i)>=0&&age(i)<2.65)giftIcon(i)
+ prompts(t)
 }
 
-function draw(elapsed){
+function draw(time){
+ seconds=time
+ let elapsed=finalTime<0?Math.min(time,7.95):8.19+time-finalTime
+ if(reduced())elapsed=finalTime<0?7.95:24.65
+ if(!ready&&elapsed>=13.65)canvas.style.cursor='grab'
  if(!ready&&elapsed>=13.65)canvas.setAttribute("aria-label","Kokina buketi. Mektubu açmak için Enter tuşuna basın.")
  ready=elapsed>=13.65
  if(!ready){clock=10;breeze=1.4*sin(elapsed);intro(elapsed);return}
@@ -753,6 +927,13 @@ function draw(elapsed){
  c.globalAlpha=1
  }
  details(t,a)
+ if(seal&&!readCard&&t>10.4){
+ c.save();c.resetTransform()
+ let u=Math.min(canvas.width/638,canvas.height/778)
+ c.scale(u,u)
+ tapSign(seal.x*canvas.width/innerWidth/u+13,seal.y*canvas.height/innerHeight/u+9,seconds,true)
+ c.restore()
+ }
  let phase=t%19,land=t>9?smooth(9,13,phase)*(1-smooth(16,19,phase)):0
  let target=project(88,170,61,a)
  bx+=(target[0]-bx)*land;by+=(target[1]-by)*land
@@ -765,7 +946,7 @@ function tick(now){
  let ratio=Math.min(2,devicePixelRatio,1800/Math.max(innerWidth,innerHeight))
  let w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio)
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
- draw(matchMedia('(prefers-reduced-motion:reduce)').matches?24.65:(now-start)/1000)
+ draw((now-start)/1000+(reduced()?8:0))
  }
  requestAnimationFrame(tick)
 }
