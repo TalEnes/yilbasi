@@ -9,6 +9,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>*{margin:0}body{background:#050505;overflow:hidden}canvas{touch-action:none;cursor:grab;user-select:none;display:block;width:100%;height:100dvh}</style>
 <canvas tabindex="0" aria-label="Yılbaşı sürprizi. Ağacın altındaki paketlere dokun veya sırayla açmak için Enter tuşuna bas."></canvas>
+<button type="button" id="tree-return" hidden>
+<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+Ağaca dön</button>
+<style>
+#tree-return{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#170f09c4;color:#fff0cf;border:1px solid #eed09559;border-radius:24px;min-height:44px;padding:0 15px 0 12px;font:500 14px "Segoe UI",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+#tree-return:not([hidden]){display:flex;align-items:center;gap:7px}
+#tree-return:hover,#tree-return:focus-visible{border-color:#ffe5ac;background:#382419}
+</style>
 <style>
 dialog{position:fixed;inset:auto;left:var(--left);top:var(--top);margin:0;pointer-events:none;transform-origin:bottom right;transform:scale(var(--size));transition:transform .24s ease;padding:0;border:0;background:transparent;color:#111;width:min(76vw,286px,112dvh);height:min(39vw,146px,56dvh);overflow:visible;cursor:pointer}
 dialog.enter{animation:arrive .57s cubic-bezier(.2,.8,.25,1) both}
@@ -411,7 +419,7 @@ function overNote(e){
 }
 function openLetter(){
  readCard=true
- document.getElementById('wish').innerHTML='Yeni yılda tekrardan<br>benimle olman dileğiyle. ❤️😘'
+ document.getElementById('wish').innerHTML='Yeni yılda tekrardan<br>benim olman dileğiyle. ❤️😘'
  note.querySelector('.initial').textContent='E.'
  if(note.open){note.close();return}
  cardScale=.55;layoutNote()
@@ -419,7 +427,25 @@ function openLetter(){
  clearTimeout(cardTimer);cardTimer=setTimeout(()=>note.classList.remove('enter'),600)
 }
 window.addEventListener('resize',()=>{if(note.open)layoutNote()})
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&note.open)note.close()})
+const treeReturn=document.querySelector('#tree-return')
+function returnFromBouquet(){
+ if(!ready)return
+ clearTimeout(cardTimer)
+ if(note.open)note.close()
+ note.classList.remove('enter')
+ reset();pointers.clear();tapTime=-500;hearts.length=0
+ seal=press=null;cardPress=cardMoved=readCard=false
+ finalTime=-1;ready=false;treeReturn.hidden=true
+ canvas.style.cursor='default'
+ canvas.setAttribute('aria-label','Yılbaşı ağacı. Hediyelere tekrar dokunabilir veya kokinayı açmak için Enter tuşuna basabilirsin.')
+ canvas.focus({preventScroll:true})
+}
+treeReturn.addEventListener('click',returnFromBouquet)
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.repeat)return
+ if(note.open)note.close()
+ else returnFromBouquet()
+})
 canvas.addEventListener('pointerdown',e=>{press=pointers.size===1?[e.clientX,e.clientY]:null})
 canvas.addEventListener('pointerup',e=>{
  if(!press||Math.hypot(press[0]-e.clientX,press[1]-e.clientY)>7)return
@@ -874,14 +900,7 @@ function pine(t){
  }
  for(let [x,y,start,r,k] of baubles){
  let f=smooth(start,start+.62,t)
- if(f){
- let initial=k===1&&r>10.8
- let scale=initial?1.24:1
- gem(x,y,r*f*scale,k)
- if(initial&&f>.8)at(x,y,0,r*f*scale,r*f*scale,()=>{
- path('M-.3 -.35H.3M-.3 .52H.3M0 -.35V.52',null,'#fff1ab',.15);dot(0,-.59,.1,'#fff9ba')
- })
- }
+ if(f)gem(x,y,r*f,k)
  }
  for(let [x,y,start] of bulbs){
  let v=smooth(start,start+.35,t)*(.86+.14*sin(x+seconds*3))
@@ -953,7 +972,7 @@ function draw(time){
  seconds=time
  let elapsed=finalTime<0?Math.min(time,7.95):8.19+time-finalTime
  if(reduced())elapsed=finalTime<0?7.95:24.65
- if(!ready&&elapsed>=13.65)canvas.style.cursor='grab'
+ if(!ready&&elapsed>=13.65){treeReturn.hidden=false;canvas.style.cursor='grab'}
  if(!ready&&elapsed>=13.65)canvas.setAttribute("aria-label","Kokina buketi. Mektubu açmak için Enter tuşuna basın.")
  ready=elapsed>=13.65
  if(!ready){clock=10;breeze=1.4*sin(elapsed);intro(elapsed);return}
